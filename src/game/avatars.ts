@@ -43,9 +43,9 @@ export const AVATAR_PACKS: readonly AvatarPack[] = [
   {
     id: 'food',
     name: msg('Food'),
-    // About 30 games for an average player; each pack after it costs 3x
+    // About 17 games for an average player; each pack after it costs 3x
     // the one before, like the skins.
-    cost: 1500,
+    cost: 900,
     emojis: [
       '🍕',
       '🍩',
@@ -70,7 +70,7 @@ export const AVATAR_PACKS: readonly AvatarPack[] = [
   {
     id: 'space',
     name: msg('Space'),
-    cost: 4500,
+    cost: 2700,
     emojis: [
       '🚀',
       '👽',
@@ -95,7 +95,7 @@ export const AVATAR_PACKS: readonly AvatarPack[] = [
   {
     id: 'sports',
     name: msg('Sports'),
-    cost: 13500,
+    cost: 8100,
     emojis: [
       '⚽',
       '🏀',
@@ -120,7 +120,7 @@ export const AVATAR_PACKS: readonly AvatarPack[] = [
   {
     id: 'legends',
     name: msg('Legends'),
-    cost: 40500,
+    cost: 24300,
     emojis: [
       '👑',
       '💎',

@@ -29,6 +29,9 @@
     },
     "production": {
       "autoIncrement": true,
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.1"
+      },
       "env": {
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_nUizgExbqb99EaWo3aHd5iRtaDDUh6JTPWq8iyY3mRG6",
         "EXPO_PUBLIC_POSTHOG_HOST": "https://eu.i.posthog.com"
