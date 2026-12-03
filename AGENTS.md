@@ -26,6 +26,7 @@ Coins are meant to be slow. An average player (dies around level 21, about 53 co
 - Payouts are per tap in `scoreFill` (`src/game/scoring.ts`): Perfect 5 plus half the streak, capped at 8 by `MAX_STREAK_COIN_BONUS`; Great 3; Nice 1. Keep the cap: without it, long runs pay far more than everything else.
 - Skins (`src/game/skins.ts`) and avatar packs (`src/game/avatars.ts`) each climb a ×3 price ladder, and tests enforce it. A new skin or pack continues its ladder at 3× the last price, not a price picked on its own.
 - Before changing a payout or a price, run `bun run sim:coins` and put its games-per-item table, before and after, in the PR description. It plays simulated runs through the real scoring and catalog. The players are made up, so treat the counts as estimates, and check them against `game_ended` in PostHog.
+- Save the result with `bun run sim:coins -- --write` and add a row to the history in `docs/coins.md`, so the next change (and real data) can be compared with this one.
 
 # Game Center achievements
 
