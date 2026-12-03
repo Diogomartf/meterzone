@@ -6,9 +6,14 @@ import {
   makeRound,
   MOVING_FROM,
   roundKind,
+  movingChance,
   SHRINKING_FROM,
-  STEP_LEVELS,
+  shrinkingChance,
+  SPEED_FROM,
+  SPEED_STEPS,
   WARMUP_LEVELS,
+  ZONE_FROM,
+  ZONE_STEPS,
   zoneAt,
 } from '@/game/levels';
 
@@ -94,15 +99,72 @@ describe('makeRound band invariants', () => {
   });
 });
 
-describe('makeRound step-ups', () => {
-  test('each step level is a clear jump in speed and zone size', () => {
-    for (const step of STEP_LEVELS) {
-      const before = makeRound(step - 1, { rng: createRng(5) });
-      const at = makeRound(step, { rng: createRng(5) });
-      expect(at.fillMs).toBeLessThan(before.fillMs * 0.85);
-      expect(at.zoneHalf).toBeLessThan(before.zoneHalf * 0.9);
-      expect(at.perfectHalf).toBeLessThan(before.perfectHalf);
+describe('makeRound stages', () => {
+  const at = (level: number) => makeRound(level, { rng: createRng(5) });
+
+  test('the first levels are slow, and the meter speeds up from SPEED_FROM', () => {
+    for (let level = 2; level < SPEED_FROM; level++) {
+      expect(at(level).fillMs).toBe(at(1).fillMs);
     }
+    expect(at(SPEED_FROM).fillMs).toBeLessThan(at(SPEED_FROM - 1).fillMs);
+  });
+
+  test('the zone, Great and Perfect keep their size until ZONE_FROM', () => {
+    for (let level = 2; level < ZONE_FROM; level++) {
+      expect(at(level).zoneHalf).toBe(at(1).zoneHalf);
+      expect(at(level).greatHalf).toBe(at(1).greatHalf);
+      expect(at(level).perfectHalf).toBe(at(1).perfectHalf);
+    }
+  });
+
+  test('moving zones come first, and the zone shrinks ten levels later', () => {
+    expect(MOVING_FROM).toBeLessThan(ZONE_FROM);
+    expect(ZONE_FROM - MOVING_FROM).toBeGreaterThanOrEqual(10);
+    expect(SHRINKING_FROM).toBeGreaterThan(ZONE_FROM);
+  });
+
+  test('a speed step is a clear jump in speed, with the zone about the same', () => {
+    for (const step of SPEED_STEPS) {
+      expect(at(step).fillMs).toBeLessThan(at(step - 1).fillMs * 0.85);
+      expect(at(step).zoneHalf).toBeGreaterThan(at(step - 1).zoneHalf * 0.95);
+    }
+  });
+
+  test('a zone step is a clear jump in tightness, with the speed about the same', () => {
+    for (const step of ZONE_STEPS) {
+      expect(at(step).zoneHalf).toBeLessThan(at(step - 1).zoneHalf * 0.9);
+      expect(at(step).perfectHalf).toBeLessThan(at(step - 1).perfectHalf);
+      expect(at(step).fillMs).toBeGreaterThan(at(step - 1).fillMs * 0.95);
+    }
+  });
+
+  test('speed and zone never step up on the same level', () => {
+    for (const step of SPEED_STEPS) {
+      expect(ZONE_STEPS as readonly number[]).not.toContain(step);
+    }
+  });
+
+  test('the zone never widens as levels go up', () => {
+    for (const level of LEVELS.slice(1)) {
+      expect(at(level).zoneHalf).toBeLessThanOrEqual(at(level - 1).zoneHalf);
+    }
+  });
+
+  test('moving and shrinking odds start at their gates and climb to a cap', () => {
+    expect(movingChance(MOVING_FROM - 1)).toBe(0);
+    expect(movingChance(MOVING_FROM)).toBeGreaterThan(0);
+    expect(shrinkingChance(SHRINKING_FROM - 1)).toBe(0);
+    expect(shrinkingChance(SHRINKING_FROM)).toBeGreaterThan(0);
+    for (const level of LEVELS.slice(1)) {
+      expect(movingChance(level)).toBeGreaterThanOrEqual(
+        movingChance(level - 1),
+      );
+      expect(shrinkingChance(level)).toBeGreaterThanOrEqual(
+        shrinkingChance(level - 1),
+      );
+    }
+    expect(movingChance(600)).toBeLessThanOrEqual(0.35);
+    expect(shrinkingChance(600)).toBeLessThanOrEqual(0.28);
   });
 });
 
