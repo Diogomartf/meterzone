@@ -21,7 +21,7 @@ Any card, modal or sheet that only appears behind a hard-to-reach condition (a r
 
 # Coin rewards and prices
 
-Coins are meant to be slow. An average player (dies around level 21, about 53 coins a game) should need about 100 games for the first skin, and each unlock after that should take about 3× as long as the one before.
+Coins are meant to be slow. An average player (dies around level 21, about 53 coins a game) should need about 60 games for the first skin, and each unlock after that should take about 3× as long as the one before.
 
 - Payouts are per tap in `scoreFill` (`src/game/scoring.ts`): Perfect 5 plus half the streak, capped at 8 by `MAX_STREAK_COIN_BONUS`; Great 3; Nice 1. Keep the cap: without it, long runs pay far more than everything else.
 - Skins (`src/game/skins.ts`) and avatar packs (`src/game/avatars.ts`) each climb a ×3 price ladder, and tests enforce it. A new skin or pack continues its ladder at 3× the last price, not a price picked on its own.
