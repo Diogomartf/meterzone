@@ -11,6 +11,7 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ViewInstance,
 } from 'react-native';
 import {
   Gesture,
@@ -237,8 +238,8 @@ export function MenuSheet({
   const [modeSheetOpen, setModeSheetOpen] = useState(false);
 
   const [sharingKind, setSharingKind] = useState<HighscoreKind | null>(null);
-  const normalShareRef = useRef<View>(null);
-  const dailyShareRef = useRef<View>(null);
+  const normalShareRef = useRef<ViewInstance>(null);
+  const dailyShareRef = useRef<ViewInstance>(null);
   const sharingDaily = sharingKind === 'record';
   const version =
     Constants.expoConfig?.version ?? Constants.nativeAppVersion ?? '1.0.0';
