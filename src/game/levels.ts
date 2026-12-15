@@ -59,7 +59,7 @@ export const ZONE_STEPS = [ZONE_FROM, 40] as const;
 const STEP_SPEED = 0.85; // fill time × this at each speed step
 const STEP_ZONE = 0.85; // zone, Great and Perfect × this at each zone step
 
-const START_FILL_MS = 3600;
+const START_FILL_MS = 3300;
 const START_ZONE_HALF = 0.08;
 const START_CORE = 0.2; // Perfect / Great size before the zone closes in
 

@@ -20,7 +20,7 @@ players); "actual" is the median of `game_ended` for that
 | Date | Change | Difficulty version | First skin | First pack | Simulated coins / level | Simulated games for first skin | Actual coins / level | Actual games for first skin |
 |---|---|---|---|---|---|---|---|---|
 | 2026-11 | 1.2.4 (live) | 1 | 5,000 | 1,500 | 53 / 21 | ~94 | | |
-| 2026-12 | #57: difficulty in stages, cheaper unlocks | 3 | 3,000 | 900 | 62 / 24 (curve estimate) | ~49 | | |
+| 2026-12 | #57: difficulty in stages, cheaper unlocks | 3 | 3,000 | 900 | 60 / 24 (curve estimate) | ~50 | | |
 
 The curve estimate in #57 replays the made-up players with each round missed
 as often as an equally hard round (fill speed × zone size) on the 1.2.4 curve.
