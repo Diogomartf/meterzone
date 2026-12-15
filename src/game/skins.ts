@@ -30,10 +30,10 @@ export const SKINS: Record<SkinId, SkinDef> = {
   lava: {
     id: 'lava',
     name: 'Lava',
-    // The first extra look takes about 100 games for an average player
+    // The first extra look takes about 60 games for an average player
     // (~50 coins a game), so it is banked across sessions, not won in one run.
     // Each look after it costs 3x the one before.
-    cost: 5000,
+    cost: 3000,
     liquid: ['#FFD08A', '#FFA010', '#FF5A1F', '#E11D48', '#7F1D1D'],
     shell: '#F97316',
     shellDark: '#C2410C',
@@ -42,8 +42,8 @@ export const SKINS: Record<SkinId, SkinDef> = {
   ice: {
     id: 'ice',
     name: 'Ice',
-    // 3x Lava: about 280 average games.
-    cost: 15000,
+    // 3x Lava: about 170 average games.
+    cost: 9000,
     // Snow-white surface through pale glacier blue to a deep cold base.
     liquid: ['#F7FCFF', '#D4F0FF', '#8FD3F7', '#4A9EE6', '#2457B8'],
     shell: '#7DD3FC',
@@ -53,8 +53,8 @@ export const SKINS: Record<SkinId, SkinDef> = {
   gold: {
     id: 'gold',
     name: 'Gold',
-    // The end of the road, 3x Ice: about 850 average games.
-    cost: 45000,
+    // The end of the road, 3x Ice: about 510 average games.
+    cost: 27000,
     // Bright and dark stops alternate down the tube, like light on metal.
     liquid: ['#FFF8D6', '#FFD93D', '#FFF0A0', '#F5A800', '#9A5B00'],
     shell: '#FACC15',

@@ -89,6 +89,7 @@
     "website": "bun run --cwd website dev",
     "deploy:website": "bun run --cwd website deploy",
     "sim:coins": "bun scripts/coin-sim.mjs",
+    "docs:difficulty": "bun scripts/difficulty-table.ts",
     "achievements:sync": "bun scripts/sync-achievements.ts"
   }
 }

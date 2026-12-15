@@ -7,7 +7,8 @@
  * and a miss chance that grows with the level as zones shrink. There is no
  * analytics yet, so this is a model, not player data.
  *
- * Run with `bun run sim:coins`.
+ * Run with `bun run sim:coins`. `bun run sim:coins -- --write` also saves the
+ * table into docs/coins.md, between its `sim:coins` markers.
  */
 /* global Bun */
 // `gt-react-native` can't load off-device; pack names only need `msg`.
@@ -89,6 +90,7 @@ items.push({
 });
 
 const perGame = {};
+const levelOf = {};
 for (const [name, player] of Object.entries(PLAYERS)) {
   let coins = 0;
   let levels = 0;
@@ -98,21 +100,45 @@ for (const [name, player] of Object.entries(PLAYERS)) {
     levels += run.level;
   }
   perGame[name] = coins / RUNS;
+  levelOf[name] = Math.round(levels / RUNS);
   console.log(
     `${name}: dies around level ${Math.round(levels / RUNS)}, ${Math.round(coins / RUNS)} coins a game`,
   );
 }
 
 const names = Object.keys(PLAYERS);
-console.log(
-  `\n| Item | Price | ${names.map((n) => `${n} games`).join(' | ')} |`,
+const lines = [];
+for (const name of names) {
+  lines.push(
+    `- ${name}: dies around level ${levelOf[name]}, ${Math.round(perGame[name])} coins a game`,
+  );
+}
+lines.push(
+  '',
+  `| Item | Price | ${names.map((n) => `${n} games`).join(' | ')} |`,
+  `|---|---|${names.map(() => '---|').join('')}`,
 );
-console.log(`|---|---|${names.map(() => '---|').join('')}`);
 for (const item of items) {
   const games = names.map(
     (n) => `~${Math.ceil(item.cost / perGame[n]).toLocaleString('en-US')}`,
   );
-  console.log(
+  lines.push(
     `| ${item.name} | ${item.cost.toLocaleString('en-US')} | ${games.join(' | ')} |`,
   );
+}
+console.log(`\n${lines.slice(names.length + 1).join('\n')}`);
+
+if (process.argv.includes('--write')) {
+  const path = 'docs/coins.md';
+  const doc = await Bun.file(path).text();
+  const open = '<!-- sim:coins -->';
+  const close = '<!-- /sim:coins -->';
+  const a = doc.indexOf(open);
+  const b = doc.indexOf(close);
+  if (a < 0 || b < a) throw new Error(`${path} needs ${open} … ${close}`);
+  await Bun.write(
+    path,
+    `${doc.slice(0, a + open.length)}\n${lines.join('\n')}\n${doc.slice(b)}`,
+  );
+  console.log(`\nSaved to ${path}`);
 }
