@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -81,12 +81,12 @@ export function PlayModeSheet({ daily, onPlay, onClose }: PlayModeSheetProps) {
     );
   };
 
-  const pan = Gesture.Pan()
-    .activeOffsetY(12)
-    .onUpdate((e) => {
+  const pan = usePanGesture({
+    activeOffsetY: 12,
+    onUpdate: (e) => {
       translateY.set(Math.max(0, e.translationY));
-    })
-    .onEnd((e) => {
+    },
+    onDeactivate: (e) => {
       if (e.translationY > 90 || e.velocityY > 900) {
         dim.set(withTiming(0, { duration: 160 }));
         translateY.set(
@@ -97,7 +97,8 @@ export function PlayModeSheet({ daily, onPlay, onClose }: PlayModeSheetProps) {
       } else {
         translateY.set(withSpring(0, { damping: 24, stiffness: 260 }));
       }
-    });
+    },
+  });
 
   const dimStyle = useAnimatedStyle(() => ({ opacity: dim.value }));
   const sheetStyle = useAnimatedStyle(() => ({

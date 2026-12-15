@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react';
-import { Gesture } from 'react-native-gesture-handler';
+import { useCallback } from 'react';
+import { useTapGesture } from 'react-native-gesture-handler';
 import {
   cancelAnimation,
   runOnJS,
@@ -50,12 +50,14 @@ type Params = {
 /**
  * The player's tap, handled on the UI thread.
  *
- * NOTE ON THE NAME: this must not be called `useTapGesture`. The worklets babel
- * plugin keeps a list of gesture hook names — useTapGesture, usePanGesture,
- * usePinchGesture and friends — and auto-workletizes the object passed to any
- * call matching one. Under that name `onSettled` was compiled into a worklet,
- * and `runOnJS` then rejected it at runtime: "Locally defined function passed
- * to scheduleOnRN". Renaming the hook is the whole fix; keep it renamed.
+ * NOTE ON THE NAME: this must not be called `useTapGesture`, which is now
+ * Gesture Handler's own hook (used below). The worklets babel plugin also
+ * auto-workletizes the object passed to any call with a gesture hook name —
+ * useTapGesture, usePanGesture and friends. When this hook had that name,
+ * `onSettled` was compiled into a worklet, and `runOnJS` then rejected it at
+ * runtime: "Locally defined function passed to scheduleOnRN". So the config
+ * passed to `useTapGesture` below only references `freezeMeter`, which is a
+ * worklet already.
  *
  * Routed through `Pressable` the touch had to reach the JS thread first, so
  * anything in flight there — a re-render, a settled AsyncStorage write — meant
@@ -67,7 +69,7 @@ type Params = {
  * `use no memo` keeps this one hook out of React Compiler: a worklet that reads
  * shared values is indistinguishable from reading a ref during render, which
  * would make the compiler skip all of GameScreen. Nothing here re-renders, and
- * the gesture is memoized by hand below, so the opt-out costs nothing.
+ * Gesture Handler's hooks keep the gesture stable, so the opt-out costs nothing.
  */
 export function useMeterTap({
   fill,
@@ -142,16 +144,13 @@ export function useMeterTap({
     freezeMeter,
   );
 
-  const gesture = useMemo(
-    () =>
-      Gesture.Tap()
-        // The meter stops the instant a finger lands; a tap that is held or
-        // dragged must not be discarded as a failed tap.
-        .maxDuration(Number.MAX_SAFE_INTEGER)
-        .maxDistance(Number.MAX_SAFE_INTEGER)
-        .onBegin(freezeMeter),
-    [freezeMeter],
-  );
+  const gesture = useTapGesture({
+    // The meter stops the instant a finger lands; a tap that is held or
+    // dragged must not be discarded as a failed tap.
+    maxDuration: Number.MAX_SAFE_INTEGER,
+    maxDistance: Number.MAX_SAFE_INTEGER,
+    onBegin: freezeMeter,
+  });
 
   return { gesture, activate };
 }

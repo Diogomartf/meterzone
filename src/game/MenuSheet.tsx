@@ -14,9 +14,9 @@ import {
   type ViewInstance,
 } from 'react-native';
 import {
-  Gesture,
   GestureDetector,
   GestureHandlerRootView,
+  usePanGesture,
 } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -314,6 +314,54 @@ export function MenuSheet({
     if (visible) trackScreen(`menu/${view}`);
   }, [view, visible]);
 
+  // Gesture hooks sit above the early return so every render calls them.
+  // Handle + header only. Wrapping the whole sheet in a Pan gesture steals
+  // vertical movement from ScrollView on a lot of Android devices.
+  const pan = usePanGesture({
+    activeOffsetY: 12,
+    onUpdate: (e) => {
+      translateY.set(Math.max(0, e.translationY));
+      overlayOpacity.set(Math.max(0, 1 - e.translationY / sheetH));
+    },
+    onDeactivate: (e) => {
+      const shouldClose = e.translationY > 110 || e.velocityY > 900;
+      if (shouldClose) {
+        overlayOpacity.set(withTiming(0, { duration: 160 }));
+        translateY.set(
+          withTiming(sheetH, { duration: 200 }, (finished) => {
+            if (finished) runOnJS(onClose)();
+          }),
+        );
+      } else {
+        overlayOpacity.set(withTiming(1, { duration: 160 }));
+        translateY.set(withSpring(0, { damping: 22, stiffness: 240 }));
+      }
+    },
+  });
+
+  const goToMenu = () => {
+    setView('menu');
+    bodyX.set(0);
+  };
+
+  // Swipe right on a nested view to go back, like a navigation stack. Only
+  // horizontal drags activate it; vertical ones fail it so lists still scroll.
+  const swipeBack = usePanGesture({
+    enabled: view !== 'menu',
+    activeOffsetX: 16,
+    failOffsetY: [-12, 12],
+    onUpdate: (e) => {
+      bodyX.set(Math.max(0, e.translationX * 0.6));
+    },
+    onDeactivate: (e) => {
+      if (e.translationX > 90 || e.velocityX > 700) {
+        runOnJS(goToMenu)();
+      } else {
+        bodyX.set(withSpring(0, { damping: 22, stiffness: 260 }));
+      }
+    },
+  });
+
   if (!visible) return null;
 
   const title =
@@ -391,51 +439,6 @@ export function MenuSheet({
     );
     setSharingKind(null);
   };
-
-  // Handle + header only. Wrapping the whole sheet in a Pan gesture steals
-  // vertical movement from ScrollView on a lot of Android devices.
-  const pan = Gesture.Pan()
-    .activeOffsetY(12)
-    .onUpdate((e) => {
-      translateY.set(Math.max(0, e.translationY));
-      overlayOpacity.set(Math.max(0, 1 - e.translationY / sheetH));
-    })
-    .onEnd((e) => {
-      const shouldClose = e.translationY > 110 || e.velocityY > 900;
-      if (shouldClose) {
-        overlayOpacity.set(withTiming(0, { duration: 160 }));
-        translateY.set(
-          withTiming(sheetH, { duration: 200 }, (finished) => {
-            if (finished) runOnJS(onClose)();
-          }),
-        );
-      } else {
-        overlayOpacity.set(withTiming(1, { duration: 160 }));
-        translateY.set(withSpring(0, { damping: 22, stiffness: 240 }));
-      }
-    });
-
-  const goToMenu = () => {
-    setView('menu');
-    bodyX.set(0);
-  };
-
-  // Swipe right on a nested view to go back, like a navigation stack. Only
-  // horizontal drags activate it; vertical ones fail it so lists still scroll.
-  const swipeBack = Gesture.Pan()
-    .enabled(view !== 'menu')
-    .activeOffsetX(16)
-    .failOffsetY([-12, 12])
-    .onUpdate((e) => {
-      bodyX.set(Math.max(0, e.translationX * 0.6));
-    })
-    .onEnd((e) => {
-      if (e.translationX > 90 || e.velocityX > 700) {
-        runOnJS(goToMenu)();
-      } else {
-        bodyX.set(withSpring(0, { damping: 22, stiffness: 260 }));
-      }
-    });
 
   return (
     <Modal
