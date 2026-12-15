@@ -47,8 +47,8 @@ export const DIFFICULTY_VERSION = 3;
 export const SPEED_FROM = 3;
 /** Rounds with a full-size meter and targets kept near the middle. */
 export const WARMUP_LEVELS = 9;
-/** Moving zones join here, ten levels before the zone starts closing in. */
-export const MOVING_FROM = 12;
+/** Moving zones join here, five levels after the first speed jump and before the zone starts closing in. */
+export const MOVING_FROM = 15;
 /** The zone (with Great and Perfect) keeps its starting size until here. */
 export const ZONE_FROM = 22;
 /** Zones that shrink mid-fill, once the smaller zone is familiar. */
@@ -113,7 +113,7 @@ export const zoneStepsAt = (level: number) => passed(ZONE_STEPS, level);
 /**
  * Infinite increasing difficulty, Flappy Bird style. Two slow rounds, then
  * the meter speeds up every level (with a jump at 10 and 30). Moving zones
- * join at 12; the zone only starts shrinking at 22, with a jump there and at
+ * join at 15; the zone only starts shrinking at 22, with a jump there and at
  * 40, and mid-fill shrinking zones join at 35.
  */
 export function makeRound(

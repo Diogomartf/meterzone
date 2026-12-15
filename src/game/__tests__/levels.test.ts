@@ -117,9 +117,9 @@ describe('makeRound stages', () => {
     }
   });
 
-  test('moving zones come first, and the zone shrinks ten levels later', () => {
-    expect(MOVING_FROM).toBeLessThan(ZONE_FROM);
-    expect(ZONE_FROM - MOVING_FROM).toBeGreaterThanOrEqual(10);
+  test('moving zones join after the first speed jump, before the zone shrinks', () => {
+    expect(MOVING_FROM - SPEED_STEPS[0]).toBeGreaterThanOrEqual(5);
+    expect(ZONE_FROM - MOVING_FROM).toBeGreaterThanOrEqual(5);
     expect(SHRINKING_FROM).toBeGreaterThan(ZONE_FROM);
   });
 
