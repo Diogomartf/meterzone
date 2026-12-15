@@ -19,6 +19,7 @@ import {
   View,
   type StyleProp,
   type TextStyle,
+  type ViewInstance,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -592,7 +593,7 @@ function YourSpotCard({
   gap: number | null;
 }) {
   const gt = useGT();
-  const captureRef = useRef<View>(null);
+  const captureRef = useRef<ViewInstance>(null);
   const [sharing, setSharing] = useState(false);
 
   const share = async () => {
@@ -968,7 +969,7 @@ function PreviewList() {
 
 /** Blurs its children. Android needs an explicit target; iOS blurs what's behind. */
 function Blurred({ children }: { children: ReactNode }) {
-  const target = useRef<View | null>(null);
+  const target = useRef<ViewInstance | null>(null);
   return (
     <View style={styles.rankBlurred}>
       <BlurTargetView ref={target} style={styles.rankBlurredInner}>

@@ -79,7 +79,6 @@
           "playGamesAppId": "61678258615"
         }
       ],
-      "./plugins/withSceneLifecycle.js",
       "expo-font",
       "expo-image",
       "expo-web-browser",
@@ -93,7 +92,9 @@
             "enableShrinkResourcesInReleaseBuilds": true
           }
         }
-      ]
+      ],
+      "expo-observe",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

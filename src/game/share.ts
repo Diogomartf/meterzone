@@ -1,6 +1,5 @@
 import * as Sharing from 'expo-sharing';
-import type { View } from 'react-native';
-import { Platform, Share } from 'react-native';
+import { Platform, Share, type ViewInstance } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { msg, type useMessages } from 'gt-react-native';
 
@@ -61,7 +60,7 @@ export type ShareCaptureOptions = {
  * Resolves once a share sheet was presented; failures throw (callers catch).
  */
 export async function captureAndShare(
-  target: View | null,
+  target: ViewInstance | null,
   { message, dialogTitle = message }: ShareCaptureOptions,
 ): Promise<void> {
   await new Promise<void>((resolve) => setTimeout(resolve, PAINT_SETTLE_MS));

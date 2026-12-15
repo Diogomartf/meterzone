@@ -1,7 +1,14 @@
 import { registerDevMenuItems } from 'expo-dev-menu';
 import { Image } from 'expo-image';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Text,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -297,7 +304,7 @@ export function GameScreen() {
   const [previousBest, setPreviousBest] = useState(0);
   const [perfectBurstKey, setPerfectBurstKey] = useState(0);
   const [missBurstKey, setMissBurstKey] = useState(0);
-  const shareRef = useRef<View>(null);
+  const shareRef = useRef<ViewInstance>(null);
   const [menuInitialView, setMenuInitialView] = useState<
     'menu' | 'highscores' | 'language' | 'skins' | 'ranking'
   >('menu');
