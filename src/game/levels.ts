@@ -56,10 +56,40 @@ export const SHRINKING_FROM = 35;
 /** Step-ups on top of the smooth climb, never on the same level. */
 export const SPEED_STEPS = [10, 30] as const;
 export const ZONE_STEPS = [ZONE_FROM, 40] as const;
-const STEP_SPEED = 0.85; // fill time × this at each speed step
 const STEP_ZONE = 0.85; // zone, Great and Perfect × this at each zone step
 
-const START_FILL_MS = 3300;
+/**
+ * Fill time (ms) at set levels through the second speed jump. Levels between
+ * two points get a straight line; the pairs 9→10 and 29→30 are the jumps.
+ */
+const FILL_POINTS: readonly (readonly [number, number])[] = [
+  [1, 3400],
+  [SPEED_FROM - 1, 3400],
+  [SPEED_FROM, 3230],
+  [SPEED_STEPS[0] - 1, 2840],
+  [SPEED_STEPS[0], 2400],
+  [ZONE_FROM, 1860],
+  [SPEED_STEPS[1] - 1, 1690],
+  [SPEED_STEPS[1], 1430],
+];
+
+/** After the last point: a slow, smooth climb toward ~1.1 s. */
+function tailFill(level: number) {
+  const k = Math.max(1, level - SPEED_FROM + 2);
+  return (lerp(3300, 1600, ramp(k, 18)) - grind(k) * 40) * 0.85 ** 2;
+}
+
+function fillAt(level: number) {
+  for (let i = 1; i < FILL_POINTS.length; i++) {
+    const [l0, f0] = FILL_POINTS[i - 1];
+    const [l1, f1] = FILL_POINTS[i];
+    if (level <= l1)
+      return l1 === l0 ? f1 : lerp(f0, f1, (level - l0) / (l1 - l0));
+  }
+  const [last, lastFill] = FILL_POINTS[FILL_POINTS.length - 1];
+  return Math.max(900, (tailFill(level) * lastFill) / tailFill(last));
+}
+
 const START_ZONE_HALF = 0.08;
 const START_CORE = 0.2; // Perfect / Great size before the zone closes in
 
@@ -77,8 +107,7 @@ export function shrinkingChance(level: number) {
 function passed(steps: readonly number[], level: number) {
   return steps.filter((s) => level >= s).length;
 }
-/** How many speed / zone step-ups a level has passed. */
-export const speedStepsAt = (level: number) => passed(SPEED_STEPS, level);
+/** How many zone step-ups a level has passed. */
 export const zoneStepsAt = (level: number) => passed(ZONE_STEPS, level);
 
 /**
@@ -97,22 +126,14 @@ export function makeRound(
   const easyT = easy ? (n - 1) / (WARMUP_LEVELS - 1) : 1; // 0 at lvl1 → 1 at the last warm-up
   const zoneOn = n >= ZONE_FROM;
 
-  // 1 up to the level before SPEED_FROM, then climbing
-  const speedLevel = Math.max(1, n - SPEED_FROM + 2);
   const zoneLevel = Math.max(1, n - ZONE_FROM + 1);
   const placeLevel = Math.max(1, n - WARMUP_LEVELS);
-  const speedR = ramp(speedLevel, 18);
   const zoneR = ramp(zoneLevel, 15);
   const placeR = ramp(placeLevel, 30);
-  const g = grind(speedLevel);
   const zg = grind(zoneLevel);
 
-  // Faster every level, down to a floor that still leaves time to aim
-  let fillMs = clamp(
-    lerp(START_FILL_MS, 1600, speedR) - g * 40,
-    1200,
-    START_FILL_MS,
-  );
+  // Faster every level, with jumps at the speed steps
+  const fillMs = Math.round(fillAt(n));
   // Wide and still until ZONE_FROM, then the outer Nice tightens first
   let zoneHalf = zoneOn
     ? clamp(
@@ -126,7 +147,6 @@ export function makeRound(
   const coreR = zoneOn ? lerp(START_CORE, 1, ramp(zoneLevel, 20)) : START_CORE;
   // Step-ups: a jump on top of the smooth ramp
   const stepZone = STEP_ZONE ** zoneStepsAt(n);
-  fillMs = Math.round(Math.max(900, fillMs * STEP_SPEED ** speedStepsAt(n)));
   zoneHalf *= stepZone;
 
   const perfectHalf = clamp(
