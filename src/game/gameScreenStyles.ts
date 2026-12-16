@@ -293,6 +293,12 @@ export const styles = StyleSheet.create({
     lineHeight: 26,
     color: GameColors.ink,
   },
+  metaLineOnDark: {
+    color: GameColors.white,
+    textShadowColor: GameColors.ink,
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
+  },
   tapHowTo: {
     marginTop: 6,
     maxWidth: 300,

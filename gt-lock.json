@@ -4,22 +4,22 @@
   "entries": [
     {
       "fileId": "879f3a5f954ee8b75bf1e91f4ea9916b41c933e5beba7eb6362647a637c9c66d",
-      "versionId": "2546994d523f4211e3efa410b6ed5889290904a54017d682fc206ab2e272c956",
+      "versionId": "0d81501d3ab30655203397da835cf4a2dae07ebac95529c5c5ccb1a3b6d1b2ad",
       "translations": {
-        "pt": {
-          "updatedAt": "2026-11-18T12:27:34.628Z",
-          "fileName": "src/_gt/pt.json",
-          "postProcessHash": "b05808cbc55e45ba82663c436e95eb2da31dfea4a84537b32afeeee407d27cb0"
-        },
         "pt-PT": {
-          "updatedAt": "2026-11-18T12:27:34.635Z",
+          "updatedAt": "2026-12-16T11:48:56.613Z",
           "fileName": "src/_gt/pt-PT.json",
-          "postProcessHash": "9de7e51fb794f8ba2f63fc10920e608f810ba228e866efedd08c86cc8b4f4f7b"
+          "postProcessHash": "14fc0ce16419f6aa542c9d0cbcfff48acf9fb34d9221baaa0561850eb53b0846"
         },
         "es": {
-          "updatedAt": "2026-11-18T12:27:34.636Z",
+          "updatedAt": "2026-12-16T11:48:56.619Z",
           "fileName": "src/_gt/es.json",
-          "postProcessHash": "b013d25e3084fed1858dd001bbe837c35bef5b835521628e0bdd0469e1029424"
+          "postProcessHash": "ba12f0832fddf840065172062626feb2202d6b45489969ee049bceb500066c8d"
+        },
+        "pt": {
+          "updatedAt": "2026-12-16T11:48:56.620Z",
+          "fileName": "src/_gt/pt.json",
+          "postProcessHash": "4c09ad4a3ecd91475628ec6da140390fc98e09b7da524fe55b8ac2bb8276f8dc"
         }
       },
       "fileName": "__INTERNAL_GT_TEMPLATE_NAME__"

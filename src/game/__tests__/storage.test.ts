@@ -8,6 +8,7 @@ import {
   dailySeed,
   ensureAvatar,
   equipSkin,
+  equipSky,
   loadPersist,
   markAchievementsReported,
   markAvatarPublished,
@@ -23,10 +24,12 @@ import {
   todayKey,
   unlockAvatarPack,
   unlockSkin,
+  unlockSkyPack,
 } from '@/game/storage';
 import { AVATAR_COLORS, avatarPack } from '@/game/avatars';
 import { TAP_HINT_PLAYS } from '@/game/tapCoach';
 import { SKINS } from '@/game/skins';
+import { SKY_PACK_COST } from '@/game/sky';
 
 import {
   readAsyncStorage,
@@ -494,6 +497,39 @@ describe('unlockSkin and equipSkin', () => {
     expect((await equipSkin('lava'))!.equippedSkin).toBe('lava');
     expect(await equipSkin('gold')).toBeNull();
     expect((await loadPersist()).equippedSkin).toBe('lava');
+  });
+});
+
+describe('unlockSkyPack and equipSky', () => {
+  test('a new save has only classic', async () => {
+    const s = await loadPersist();
+    expect(s.skyPackUnlocked).toBe(false);
+    expect(s.equippedSky).toBe('classic');
+    expect(await equipSky('night')).toBeNull();
+  });
+
+  test('buying the pack spends coins and opens every sky', async () => {
+    seed({ coins: SKY_PACK_COST + 40 });
+    const bought = await unlockSkyPack();
+    expect(bought!.coins).toBe(40);
+    expect(bought!.skyPackUnlocked).toBe(true);
+    expect(bought!.equippedSky).toBe('classic');
+    expect((await equipSky('night'))!.equippedSky).toBe('night');
+    expect((await loadPersist()).equippedSky).toBe('night');
+  });
+
+  test('refuses when coins are short, and never charges twice', async () => {
+    seed({ coins: SKY_PACK_COST - 1 });
+    expect(await unlockSkyPack()).toBeNull();
+    seed({ coins: SKY_PACK_COST, skyPackUnlocked: true });
+    expect((await unlockSkyPack())!.coins).toBe(SKY_PACK_COST);
+  });
+
+  test('a save with a sky it does not own falls back to classic', async () => {
+    seed({ equippedSky: 'dusk', skyPackUnlocked: false });
+    expect((await loadPersist()).equippedSky).toBe('classic');
+    seed({ equippedSky: 'mars', skyPackUnlocked: true });
+    expect((await loadPersist()).equippedSky).toBe('classic');
   });
 });
 

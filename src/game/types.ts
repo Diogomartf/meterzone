@@ -1,5 +1,6 @@
 import type { LevelBand, RoundKind } from '@/game/levels';
 import type { AchievementId } from '@/game/achievements';
+import type { SkyId } from '@/game/sky';
 
 export type RoundResult = 'perfect' | 'zone' | 'near' | 'miss';
 export type RoundLabel =
@@ -93,6 +94,10 @@ export type PersistState = {
   avatarPending: boolean;
   /** Emoji packs bought with coins; the free pack is always included. */
   unlockedAvatarPacks: AvatarPackId[];
+  /** Bought the Times of Day pack, which unlocks every sky but classic. */
+  skyPackUnlocked: boolean;
+  /** Toxic's backdrop. Classic unless the pack is owned. */
+  equippedSky: SkyId;
   bestComboAllTime: number;
   /** Deepest level reached in a normal (non-daily) run */
   bestLevel: number;

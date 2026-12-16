@@ -35,9 +35,10 @@ export type MakeRoundOptions = {
  * Bump when the curve changes, so analytics can tell runs on one curve from
  * another (`game_ended.difficulty_version`). 1 was the original slow curve,
  * 2 tightened the zone from level 1 and stepped speed and zone together at 10
- * and 20.
+ * and 20. 3 put difficulty in stages. 4 widened Great from 2.2× to 3× Perfect
+ * (same zone, more of it pays Great).
  */
-export const DIFFICULTY_VERSION = 3;
+export const DIFFICULTY_VERSION = 4;
 
 // One new thing at a time: speed first, then moving zones, then a smaller
 // zone once the player is used to the pace. `docs/difficulty.md` has the
@@ -154,13 +155,20 @@ export function makeRound(
     0.0045,
     0.013,
   );
-  let greatHalf = Math.max(perfectHalf * 2.2, perfectHalf + 0.0045);
+  // 3× Perfect, so each Great rim above and below it is as tall as the
+  // Perfect stripe it frames.
+  let greatHalf = Math.max(perfectHalf * 3, perfectHalf + 0.0045);
 
   // Nice margin outside Great — eaten before the core shrinks
   const niceMargin = zoneOn
     ? clamp(lerp(0.02, 0.004, zoneR) - zg * 0.00045, 0.0035, 0.02)
     : 0.02;
-  zoneHalf = Math.max(zoneHalf, greatHalf + niceMargin);
+  // The zone's floor still uses the old 2.2× Great, so widening Great never
+  // widens the zone; on tight late rounds Great is capped inside it instead.
+  zoneHalf = Math.max(
+    zoneHalf,
+    Math.max(perfectHalf * 2.2, perfectHalf + 0.0045) + niceMargin,
+  );
   greatHalf = Math.min(greatHalf, zoneHalf - 0.003);
 
   const edgePad = easy

@@ -49,6 +49,7 @@ import { rankingAvailable } from '@/game/ranking';
 import { MARKETING_URL } from '@/game/review';
 import { RankingScreen } from '@/game/RankingScreen';
 import { CoinBank, SkinShop } from '@/game/SkinShop';
+import type { SkyId } from '@/game/sky';
 import { captureAndShare, shareScoreCaption } from '@/game/share';
 import { formatScore } from '@/game/format';
 import type { AvatarPackId, PlayerAvatar, SkinId } from '@/game/types';
@@ -168,6 +169,8 @@ type MenuSheetProps = {
   equippedSkin: SkinId;
   avatar: PlayerAvatar | null;
   unlockedAvatarPacks: readonly AvatarPackId[];
+  skyPackUnlocked: boolean;
+  equippedSky: SkyId;
   onClose: () => void;
   onToggleSound: () => void;
   onToggleButtonSounds: () => void;
@@ -182,6 +185,8 @@ type MenuSheetProps = {
   onEquipSkin: (id: SkinId) => void;
   onSelectAvatar: (avatar: PlayerAvatar) => void;
   onUnlockAvatarPack: (id: AvatarPackId) => void;
+  onUnlockSkyPack: () => void;
+  onEquipSky: (id: SkyId) => void;
 };
 
 export function MenuSheet({
@@ -205,6 +210,8 @@ export function MenuSheet({
   equippedSkin,
   avatar,
   unlockedAvatarPacks,
+  skyPackUnlocked,
+  equippedSky,
   onClose,
   onToggleSound,
   onToggleButtonSounds,
@@ -218,6 +225,8 @@ export function MenuSheet({
   onEquipSkin,
   onSelectAvatar,
   onUnlockAvatarPack,
+  onUnlockSkyPack,
+  onEquipSky,
 }: MenuSheetProps) {
   const gt = useGT();
   const m = useMessages();
@@ -819,6 +828,10 @@ export function MenuSheet({
                         equippedSkin={equippedSkin}
                         onUnlock={onUnlockSkin}
                         onEquip={onEquipSkin}
+                        skyPackUnlocked={skyPackUnlocked}
+                        equippedSky={equippedSky}
+                        onUnlockSkyPack={onUnlockSkyPack}
+                        onEquipSky={onEquipSky}
                       />
                     ) : (
                       <AvatarPicker
