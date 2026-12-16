@@ -876,7 +876,6 @@ export function GameScreen() {
       const low = zoneTarget.value - zoneHalf.value;
       if (prev < low && value >= low) runOnJS(onZoneEnter)();
     },
-    [onZoneEnter],
   );
 
   /**
