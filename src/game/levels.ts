@@ -154,7 +154,9 @@ export function makeRound(
     0.0045,
     0.013,
   );
-  let greatHalf = Math.max(perfectHalf * 2.2, perfectHalf + 0.0045);
+  // 3× Perfect, so each Great rim above and below it is as tall as the
+  // Perfect stripe it frames.
+  let greatHalf = Math.max(perfectHalf * 3, perfectHalf + 0.0045);
 
   // Nice margin outside Great — eaten before the core shrinks
   const niceMargin = zoneOn

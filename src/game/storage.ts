@@ -15,6 +15,13 @@ import {
   randomAvatar,
 } from '@/game/avatars';
 import { DEFAULT_SKIN } from '@/game/skins';
+import {
+  DEFAULT_SKY,
+  SKY_PACK_COST,
+  isSkyId,
+  skyOwned,
+  type SkyId,
+} from '@/game/sky';
 import { REVIEW_PROMPT_MAX } from '@/game/review';
 import { migrateTapHintPlays, nextTapHintPlays } from '@/game/tapCoach';
 import type {
@@ -46,6 +53,8 @@ const DEFAULT_STATE: PersistState = {
   avatar: null,
   avatarPending: false,
   unlockedAvatarPacks: [FREE_AVATAR_PACK],
+  skyPackUnlocked: false,
+  equippedSky: DEFAULT_SKY,
   bestComboAllTime: 0,
   bestLevel: 0,
   dailyBest: { ...EMPTY_DAILY },
@@ -175,6 +184,12 @@ export async function loadPersist(): Promise<PersistState> {
       avatar: isValidAvatar(parsed.avatar) ? parsed.avatar : null,
       avatarPending: parsed.avatarPending === true,
       unlockedAvatarPacks: parseAvatarPacks(parsed.unlockedAvatarPacks),
+      skyPackUnlocked: parsed.skyPackUnlocked === true,
+      equippedSky:
+        isSkyId(parsed.equippedSky) &&
+        skyOwned(parsed.equippedSky, parsed.skyPackUnlocked === true)
+          ? parsed.equippedSky
+          : DEFAULT_SKY,
       dailyBest,
       dailyRecord: betterDaily(dailyRecord, dailyBest),
       soundMuted: Boolean(parsed.soundMuted),
@@ -544,6 +559,33 @@ export async function unlockAvatarPack(
       coins: prev.coins - cost,
       unlockedAvatarPacks: [...prev.unlockedAvatarPacks, id],
     };
+    await savePersist(next);
+    return next;
+  });
+}
+
+/** Spends coins on the Times of Day pack; null when the player can't afford it. */
+export async function unlockSkyPack(): Promise<PersistState | null> {
+  return withPersistLock(async () => {
+    const prev = await loadPersist();
+    if (prev.skyPackUnlocked) return prev;
+    if (prev.coins < SKY_PACK_COST) return null;
+    const next: PersistState = {
+      ...prev,
+      coins: prev.coins - SKY_PACK_COST,
+      skyPackUnlocked: true,
+    };
+    await savePersist(next);
+    return next;
+  });
+}
+
+/** Sets Toxic's backdrop; null when the sky isn't owned. */
+export async function equipSky(id: SkyId): Promise<PersistState | null> {
+  return withPersistLock(async () => {
+    const prev = await loadPersist();
+    if (!skyOwned(id, prev.skyPackUnlocked)) return null;
+    const next = { ...prev, equippedSky: id };
     await savePersist(next);
     return next;
   });

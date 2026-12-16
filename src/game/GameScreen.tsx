@@ -1,5 +1,6 @@
 import { registerDevMenuItems } from 'expo-dev-menu';
 import { Image } from 'expo-image';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -36,6 +37,7 @@ import { MenuSheet } from '@/game/MenuSheet';
 import { MissBreak } from '@/game/MissBreak';
 import { PerfectSwoosh } from '@/game/PerfectSwoosh';
 import { DailyRewardModal } from '@/game/DailyRewardModal';
+import { DEFAULT_SKY, SKY_PACK_COST, isDarkSky, type SkyId } from '@/game/sky';
 import { previewSampleRanking } from '@/game/RankingScreen';
 import { ReviewPromptModal } from '@/game/ReviewPromptModal';
 import { CoinBadge, ScoreModule } from '@/game/ScoreModule';
@@ -88,6 +90,8 @@ import {
   todayKey,
   unlockAvatarPack,
   unlockSkin,
+  unlockSkyPack,
+  equipSky,
 } from '@/game/storage';
 import type {
   AvatarPackId,
@@ -132,6 +136,16 @@ const SKIN_BG: Record<SkinId, number> = {
   lava: require('../../assets/images/game-bg-lava.webp'),
   ice: require('../../assets/images/game-bg-ice.webp'),
   gold: require('../../assets/images/game-bg-gold.webp'),
+};
+/** Toxic's bought skies; classic uses SKIN_BG.toxic and the live layers. */
+const SKY_ART: Record<Exclude<SkyId, 'classic'>, number> = {
+  sunrise: require('../../assets/images/game-sky-sunrise.webp'),
+  morning: require('../../assets/images/game-sky-morning.webp'),
+  noon: require('../../assets/images/game-sky-noon.webp'),
+  golden: require('../../assets/images/game-sky-golden.webp'),
+  sunset: require('../../assets/images/game-sky-sunset.webp'),
+  dusk: require('../../assets/images/game-sky-dusk.webp'),
+  night: require('../../assets/images/game-sky-night.webp'),
 };
 /** Pad surface in the backdrops (fraction of image height from top). */
 const PAD_SURFACE_Y = 0.905;
@@ -206,6 +220,9 @@ const LABEL_COLORS: Record<RoundLabel, string> = {
   Close: '#FFC800',
   Miss: '#6B7280',
 };
+
+/** Navy NICE gets lost on dark backdrops (Lava, Dusk, Night), so it lightens there. */
+const NICE_ON_DARK = '#8DB4FF';
 
 /**
  * The shared values that describe where the zone sits and how it travels
@@ -1190,6 +1207,29 @@ export function GameScreen() {
     })();
   };
 
+  const onUnlockSkyPack = () => {
+    void (async () => {
+      const next = await unlockSkyPack();
+      if (!next) {
+        void gameHaptics.result('Miss');
+        return;
+      }
+      applyPersist(next);
+      track('sky_pack_unlocked', { cost: SKY_PACK_COST });
+      void gameHaptics.result('Great');
+    })();
+  };
+
+  const onEquipSky = (id: SkyId) => {
+    void (async () => {
+      const next = await equipSky(id);
+      if (!next) return;
+      applyPersist(next);
+      track('sky_equipped', { sky: id });
+      void gameHaptics.next();
+    })();
+  };
+
   const closeMenu = () => {
     // Read the parked resume before dispatching — `resume` clears it.
     const resume = stateRef.current.pauseResume;
@@ -1404,20 +1444,28 @@ export function GameScreen() {
   const tapBallX = windowW / 2 + meterW / 2 + TAP_BALL_GAP;
   const tapBallBottom =
     meterBottom + meterFloor(meterScale) + round.target * innerH;
+  const equippedSky = persist?.equippedSky ?? DEFAULT_SKY;
+  // Skies replace only Toxic's backdrop.
+  const sky =
+    skin.id === 'toxic' && equippedSky !== 'classic' ? equippedSky : null;
+  // Game over draws its own backdrop, so it keeps the dark status bar.
+  const darkSky = sky != null && phase !== 'gameover' && isDarkSky(sky);
+  const darkBackdrop = skin.id === 'lava' || (sky != null && isDarkSky(sky));
   return (
     <View ref={shareRef} style={styles.root} collapsable={false}>
+      {darkSky ? <StatusBar style="light" /> : null}
       <View style={styles.backdrop} pointerEvents="none">
         <Image
-          source={SKIN_BG[skin.id]}
+          source={sky ? SKY_ART[sky] : SKIN_BG[skin.id]}
           style={styles.backdropImage}
           contentFit="cover"
           contentPosition="center"
           priority="high"
           cachePolicy="memory-disk"
-          recyclingKey={`game-bg-v4-${skin.id}`}
+          recyclingKey={`game-bg-v4-${sky ?? skin.id}`}
         />
-        {/* Only toxic's art comes in layers; the others have them baked in. */}
-        {skin.id === 'toxic' ? (
+        {/* Only toxic's classic art comes in layers; the others have them baked in. */}
+        {skin.id === 'toxic' && !sky ? (
           <LiveBackdrop paused={phase === 'gameover'} />
         ) : null}
       </View>
@@ -1557,7 +1605,7 @@ export function GameScreen() {
             <View style={styles.heartsAboveScore}>
               <Hearts lives={lives} max={STARTING_LIVES} />
             </View>
-            <Text style={styles.metaLine}>
+            <Text style={[styles.metaLine, darkSky && styles.metaLineOnDark]}>
               {gt('LVL {level}', { level: round.level })}
             </Text>
             <Text style={[styles.bigScore, isNewBest && styles.bigScoreHot]}>
@@ -1620,7 +1668,12 @@ export function GameScreen() {
                 style={[
                   styles.feedbackLabel,
                   feedback.label === 'Great' && styles.feedbackLabelGreat,
-                  { color: LABEL_COLORS[feedback.label] },
+                  {
+                    color:
+                      feedback.label === 'Nice' && darkBackdrop
+                        ? NICE_ON_DARK
+                        : LABEL_COLORS[feedback.label],
+                  },
                   feedback.slot === 'left' && styles.feedbackAlignStart,
                   feedback.slot === 'right' && styles.feedbackAlignEnd,
                 ]}
@@ -1786,6 +1839,8 @@ export function GameScreen() {
         equippedSkin={persist?.equippedSkin ?? DEFAULT_SKIN}
         avatar={persist?.avatar ?? null}
         unlockedAvatarPacks={persist?.unlockedAvatarPacks ?? ['animals']}
+        skyPackUnlocked={persist?.skyPackUnlocked ?? false}
+        equippedSky={equippedSky}
         onClose={closeMenu}
         onToggleSound={() => void toggleSound()}
         onToggleButtonSounds={() => void toggleButtonSounds()}
@@ -1799,6 +1854,8 @@ export function GameScreen() {
         onEquipSkin={onEquipSkin}
         onSelectAvatar={onSelectAvatar}
         onUnlockAvatarPack={onUnlockAvatarPack}
+        onUnlockSkyPack={onUnlockSkyPack}
+        onEquipSky={onEquipSky}
       />
 
       {/* Waits for the home screen, so it never lands mid-run. */}

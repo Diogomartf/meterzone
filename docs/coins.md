@@ -21,6 +21,8 @@ players); "actual" is the median of `game_ended` for that
 |---|---|---|---|---|---|---|---|---|
 | 2026-11 | 1.2.4 (live) | 1 | 5,000 | 1,500 | 53 / 21 | ~94 | | |
 | 2026-12 | #57: difficulty in stages, cheaper unlocks | 3 | 3,000 | 900 | 61 / 24 (curve estimate) | ~49 | | |
+| 2026-12 | Times of Day sky pack, 500 coins (~10 average games), outside the skin and pack ladders | 3 | 3,000 | 500 (skies) | 53 / 21 | ~57 | | |
+| 2026-12 | Great band 2.2× → 3× Perfect, so each Great rim is as tall as Perfect; ~17% of the Nice area becomes Great (estimate: 17% of Nice taps moved to Great) | 3 | 3,000 | 500 (skies) | 56 / 21 (estimate) | ~54 | | |
 
 The curve estimate in #57 replays the made-up players with each round missed
 as often as an equally hard round (fill speed × zone size) on the 1.2.4 curve.
@@ -38,12 +40,13 @@ level, so it shows price changes but not difficulty changes.
 
 | Item | Price | casual games | average games | good games |
 |---|---|---|---|---|
+| Times of Day (skies) | 500 | ~20 | ~10 | ~5 |
 | Food (pack) | 900 | ~35 | ~17 | ~8 |
 | Space (pack) | 2,700 | ~105 | ~51 | ~24 |
 | Lava (skin) | 3,000 | ~116 | ~57 | ~27 |
 | Sports (pack) | 8,100 | ~313 | ~153 | ~72 |
 | Ice (skin) | 9,000 | ~348 | ~170 | ~80 |
-| Legends (pack) | 24,300 | ~938 | ~457 | ~215 |
-| Gold (skin) | 27,000 | ~1,042 | ~508 | ~239 |
-| Everything | 75,000 | ~2,895 | ~1,411 | ~663 |
+| Legends (pack) | 24,300 | ~939 | ~457 | ~215 |
+| Gold (skin) | 27,000 | ~1,043 | ~508 | ~239 |
+| Everything | 75,500 | ~2,916 | ~1,420 | ~667 |
 <!-- /sim:coins -->

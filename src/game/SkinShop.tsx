@@ -1,12 +1,14 @@
 import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import { LinearGradient } from 'expo-linear-gradient';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { msg, useGT, useMessages } from 'gt-react-native';
 
 import { trackTap } from '@/analytics';
 import { GameColors, Gradients } from '@/constants/gameTheme';
 import { formatScore } from '@/game/format';
+import { CoinProgress } from '@/game/CoinProgress';
 import { MainButton } from '@/game/MainButton';
 import { styles } from '@/game/menuSheetStyles';
 import {
@@ -16,6 +18,8 @@ import {
   type SkinAction,
   type SkinDef,
 } from '@/game/skins';
+import { SKY_THUMB, SkyPicker } from '@/game/SkyPicker';
+import type { SkyId } from '@/game/sky';
 import type { SkinId } from '@/game/types';
 import { useSheetBottomPad } from '@/game/useSheetBottomPad';
 
@@ -28,8 +32,16 @@ const SKIN_NAME: Record<SkinId, string> = {
   gold: msg('Gold'),
 };
 
+/** Tag in each card's corner; rarer as the price climbs. */
+const SKIN_RARITY: Record<SkinId, { label: string; color: string }> = {
+  toxic: { label: msg('COMMON'), color: '#8A98B4' },
+  lava: { label: msg('RARE'), color: '#3B8EEA' },
+  ice: { label: msg('EPIC'), color: '#9B5CF0' },
+  gold: { label: msg('LEGENDARY'), color: '#F0A21A' },
+};
+
 const SKIN_BLURB: Record<SkinId, string> = {
-  toxic: msg('The classic slime'),
+  toxic: msg('The classic'),
   lava: msg('Molten and loud'),
   ice: msg('Cool and precise'),
   gold: msg('Champion shine'),
@@ -63,18 +75,23 @@ type SkinShopProps = {
   equippedSkin: SkinId;
   onUnlock: (id: SkinId) => void;
   onEquip: (id: SkinId) => void;
+  skyPackUnlocked: boolean;
+  equippedSky: SkyId;
+  onUnlockSkyPack: () => void;
+  onEquipSky: (id: SkyId) => void;
 };
 
 function PriceTag({ cost }: { cost: number }) {
   const gt = useGT();
   return (
-    <View
+    <LinearGradient
+      colors={Gradients.coinGold}
       style={styles.skinPrice}
       accessibilityLabel={gt('{cost} coins', { cost })}
     >
       <Image source={COIN} style={styles.skinPriceCoin} contentFit="contain" />
       <Text style={styles.skinPriceText}>{formatScore(cost)}</Text>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -106,12 +123,18 @@ function SkinCard({
   coins,
   onUnlock,
   onEquip,
+  children,
+  artBackdrop,
 }: {
   skin: SkinDef;
   action: SkinAction;
   coins: number;
   onUnlock: (id: SkinId) => void;
   onEquip: (id: SkinId) => void;
+  /** Extra controls under the art, like Toxic's skies. */
+  children?: ReactNode;
+  /** Scene behind the capsule, like Toxic's chosen sky. */
+  artBackdrop?: number;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -119,84 +142,80 @@ function SkinCard({
   const name = m(SKIN_NAME[skin.id]);
   const pressable = action === 'equip' || action === 'unlock';
   const art = SKIN_ART[skin.id];
+  const rarity = SKIN_RARITY[skin.id];
+
+  const label =
+    action === 'equipped'
+      ? gt('{name} skin. Equipped.', { name })
+      : action === 'equip'
+        ? gt('Equip {name} skin', { name })
+        : action === 'unlock'
+          ? gt('Unlock {name} for {cost} coins', {
+              name,
+              cost: skin.cost,
+            })
+          : gt('{name} skin locked. {cost} coins. Need {count} more coins.', {
+              name,
+              cost: skin.cost,
+              count: lockedShort,
+            });
 
   const onPress = () => {
     if (action === 'equip') onEquip(skin.id);
     if (action === 'unlock') onUnlock(skin.id);
   };
 
-  return (
-    <Pressable
-      onPress={() => {
-        trackTap('skins.card', { skin: skin.id, action });
-        onPress();
-      }}
-      disabled={!pressable}
-      style={({ pressed }) => [
-        styles.skinCard,
-        { backgroundColor: SKIN_TINT[skin.id] },
-        action === 'equipped' && styles.skinCardEquipped,
-        pressed && pressable && styles.tilePressed,
-      ]}
-      accessibilityRole="button"
-      accessibilityState={{
-        disabled: !pressable,
-        selected: action === 'equipped',
-      }}
-      accessibilityLabel={
-        action === 'equipped'
-          ? gt('{name} skin. Equipped.', { name })
-          : action === 'equip'
-            ? gt('Equip {name} skin', { name })
-            : action === 'unlock'
-              ? gt('Unlock {name} for {cost} coins', {
-                  name,
-                  cost: skin.cost,
-                })
-              : gt(
-                  '{name} skin locked. {cost} coins. Need {count} more coins.',
-                  {
-                    name,
-                    cost: skin.cost,
-                    count: lockedShort,
-                  },
-                )
-      }
-    >
-      {art != null ? (
-        <Image source={art} style={styles.skinArt} contentFit="contain" />
-      ) : (
-        <DrawnCapsule skin={skin} />
-      )}
-      <Text style={styles.skinName} numberOfLines={1}>
-        {name}
+  const top = (
+    <>
+      <View style={styles.skinHeader}>
+        <Text style={styles.skinName} numberOfLines={1}>
+          {name}
+        </Text>
+        <View style={[styles.skinRarity, { backgroundColor: rarity.color }]}>
+          <Text style={styles.skinRarityText}>{m(rarity.label)}</Text>
+        </View>
+      </View>
+      <Text style={styles.skinBlurb} numberOfLines={1}>
+        {m(SKIN_BLURB[skin.id])}
       </Text>
-
-      {action === 'equipped' || action === 'equip' ? (
-        <>
-          <Text style={styles.skinBlurb} numberOfLines={1}>
-            {m(SKIN_BLURB[skin.id])}
+      <View
+        style={[styles.skinArtWrap, artBackdrop != null && styles.skinStage]}
+      >
+        {artBackdrop != null ? (
+          <Image
+            source={artBackdrop}
+            style={styles.skinStageArt}
+            contentFit="cover"
+            contentPosition="bottom"
+            transition={250}
+          />
+        ) : null}
+        {art != null ? (
+          <Image source={art} style={styles.skinArt} contentFit="contain" />
+        ) : (
+          <DrawnCapsule skin={skin} />
+        )}
+      </View>
+    </>
+  );
+  const bottom = (
+    <View style={styles.skinCardBottom}>
+      {action === 'equipped' ? (
+        <View style={[styles.skinBadge, styles.skinBadgeEquipped]}>
+          <SymbolView
+            name={CHECK_ICON}
+            size={15}
+            tintColor={GameColors.white}
+            weight="heavy"
+          />
+          <Text style={[styles.skinBadgeText, styles.skinBadgeTextEquipped]}>
+            {gt('Equipped')}
           </Text>
-          {action === 'equipped' ? (
-            <View style={[styles.skinBadge, styles.skinBadgeEquipped]}>
-              <SymbolView
-                name={CHECK_ICON}
-                size={15}
-                tintColor={GameColors.white}
-                weight="heavy"
-              />
-              <Text
-                style={[styles.skinBadgeText, styles.skinBadgeTextEquipped]}
-              >
-                {gt('Equipped')}
-              </Text>
-            </View>
-          ) : (
-            <View style={[styles.skinBadge, styles.skinBadgeEquip]}>
-              <Text style={styles.skinBadgeText}>{gt('Equip')}</Text>
-            </View>
-          )}
-        </>
+        </View>
+      ) : action === 'equip' ? (
+        <View style={[styles.skinBadge, styles.skinBadgeEquip]}>
+          <Text style={styles.skinBadgeText}>{gt('Equip')}</Text>
+        </View>
       ) : (
         <>
           <PriceTag cost={skin.cost} />
@@ -210,21 +229,97 @@ function SkinCard({
               onPress={onPress}
             />
           ) : (
-            <View style={styles.skinShort}>
-              <SymbolView
-                name={LOCK_ICON}
-                size={13}
-                tintColor="#6B7A99"
-                weight="bold"
-              />
-              <Text style={styles.skinShortText} numberOfLines={1}>
-                {gt('{count} more coins', { count: formatScore(lockedShort) })}
-              </Text>
-            </View>
+            <>
+              <View style={styles.skinShort}>
+                <SymbolView
+                  name={LOCK_ICON}
+                  size={13}
+                  tintColor="#6B7A99"
+                  weight="bold"
+                />
+                <Text style={styles.skinShortText} numberOfLines={1}>
+                  {gt('{count} more coins', {
+                    count: formatScore(lockedShort),
+                  })}
+                </Text>
+              </View>
+              <CoinProgress coins={coins} cost={skin.cost} />
+            </>
           )}
         </>
       )}
-    </Pressable>
+    </View>
+  );
+
+  if (children == null) {
+    return (
+      <Pressable
+        onPress={() => {
+          trackTap('skins.card', { skin: skin.id, action });
+          onPress();
+        }}
+        disabled={!pressable}
+        style={({ pressed }) => [
+          styles.skinCard,
+          { backgroundColor: SKIN_TINT[skin.id] },
+          action === 'equipped' && styles.skinCardEquipped,
+          pressed && pressable && styles.tilePressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityState={{
+          disabled: !pressable,
+          selected: action === 'equipped',
+        }}
+        accessibilityLabel={label}
+      >
+        <View style={styles.skinCardTop}>{top}</View>
+        {bottom}
+      </Pressable>
+    );
+  }
+
+  // With controls of its own inside (Toxic's skies), the card can't be one
+  // accessible button: that would hide them from VoiceOver. The header and
+  // art take the card's tap and label instead.
+  return (
+    <View
+      style={[
+        styles.skinCard,
+        { backgroundColor: SKIN_TINT[skin.id] },
+        action === 'equipped' && styles.skinCardEquipped,
+      ]}
+    >
+      <Pressable
+        onPress={() => {
+          trackTap('skins.card', { skin: skin.id, action });
+          onPress();
+        }}
+        disabled={!pressable}
+        style={({ pressed }) => [
+          styles.skinCardTop,
+          pressed && pressable && styles.tilePressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityState={{
+          disabled: !pressable,
+          selected: action === 'equipped',
+        }}
+        accessibilityLabel={label}
+      >
+        {top}
+      </Pressable>
+      {children}
+      <Pressable
+        onPress={() => {
+          trackTap('skins.card', { skin: skin.id, action });
+          onPress();
+        }}
+        disabled={!pressable}
+        accessible={false}
+      >
+        {bottom}
+      </Pressable>
+    </View>
   );
 }
 
@@ -255,6 +350,10 @@ export function SkinShop({
   equippedSkin,
   onUnlock,
   onEquip,
+  skyPackUnlocked,
+  equippedSky,
+  onUnlockSkyPack,
+  onEquipSky,
 }: SkinShopProps) {
   const bottomPad = useSheetBottomPad();
 
@@ -278,7 +377,18 @@ export function SkinShop({
               coins={coins}
               onUnlock={onUnlock}
               onEquip={onEquip}
-            />
+              artBackdrop={id === 'toxic' ? SKY_THUMB[equippedSky] : undefined}
+            >
+              {id === 'toxic' ? (
+                <SkyPicker
+                  coins={coins}
+                  packUnlocked={skyPackUnlocked}
+                  equippedSky={equippedSky}
+                  onUnlockPack={onUnlockSkyPack}
+                  onEquip={onEquipSky}
+                />
+              ) : null}
+            </SkinCard>
           );
         })}
       </View>

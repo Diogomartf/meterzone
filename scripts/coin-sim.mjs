@@ -25,6 +25,7 @@ const { AVATAR_PACKS } = await import('@/game/avatars');
 const { makeRound } = await import('@/game/levels');
 const { scoreFill, STARTING_LIVES } = await import('@/game/scoring');
 const { SKINS } = await import('@/game/skins');
+const { SKY_PACK_COST } = await import('@/game/sky');
 
 const RUNS = 200_000;
 
@@ -81,6 +82,7 @@ const items = [
     cost: s.cost,
   })),
   ...AVATAR_PACKS.map((p) => ({ name: `${p.name} (pack)`, cost: p.cost })),
+  { name: 'Times of Day (skies)', cost: SKY_PACK_COST },
 ]
   .filter((item) => item.cost > 0)
   .sort((a, b) => a.cost - b.cost);
